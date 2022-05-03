@@ -91,3 +91,33 @@ The models are always handled in the matching controller or trait:
 - Finally, the program checks that which is the lower: the maximum applies or the condition product applies, and the lower one will be the return value. E.g. there are 2 Product B and 1 Product E in the cart. The user could get 2 free Product E, but there is only one Product B, which means that there will bew only 1 discount applied.
 
 ## ScanController's methods and properties
+
+### Scanning session
+**public $scanSession**: If the program receives the scan_token during the API call, and we check it, and it exists and belongs to the API user, the ScanSession collection is stored into this property.
+
+**checkScanToken(Request $request)**: Checks if request has a scan_token input, and validates it (exists, belongs to the given API user). If everything is accepted, it stores the ScanSession collection into $scanSession property. The method returns NULL on success or error message key on fail.
+
+### Scanning session's price and discount calculation
+**getProductIdListBySession()**: Returns the scanned product ids from the current scanning session.
+
+**refreshSessionPricesAndDiscounts()**: This method is called after:
+- scanning a product
+- getting details of an unended scanning session
+- ending a session
+It doesn't have an own process, only groups (and calls) 2 methods: `applyDiscountsOnSession()` and `calculateSumFieldsOnSession()`.
+
+**applyDiscountsOnSession()**: This method is only used by `refreshSessionPricesAndDiscounts()`.
+- It gets the available discounts (`DiscountController@getDiscountListByPromotedProductIds`) and loops them trough to check if the discount is applicable and if it is, how many times (`DiscountController@checkIfDiscountIsApplicable`).
+- If one discount is applicable: if a row with the applied discount exists, the object will be that collection, if not, a new ScanAppliedDiscount object is created. After that the updates will be set on the object.
+- If the discount is not applicable, the previous applies will be deleted. (_This method will be more important if a scanned product will be deletable!_)
+
+**calculateSumFieldsOnSession()**: This method is only used by `refreshSessionPricesAndDiscounts()`.
+- Loops through the scanned products and sums the total price.
+- Loops through the applied discounts and sums the total value.
+- Updates this 2 field (sum_products_net and sum_discounts_net).
+
+### API call handlers
+**sessionStart(Request $request)**:
+**scanProduct(Request $request)**:
+**sessionEnd(Request $request)**:
+**sessionDetails(Request $request)**:
