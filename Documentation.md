@@ -117,7 +117,11 @@ It doesn't have an own process, only groups (and calls) 2 methods: `applyDiscoun
 - Updates this 2 field (sum_products_net and sum_discounts_net).
 
 ### API call handlers
-**sessionStart(Request $request)**:
-**scanProduct(Request $request)**:
-**sessionEnd(Request $request)**:
-**sessionDetails(Request $request)**:
+**sessionStart(Request $request)**: After checking the API user, creates a new scanning session row.
+
+**scanProduct(Request $request)**: After checking the API user, the scanning session and that the session wasn't ended previously, tries to add the product to the session (before that it validates the product by EAN number - `ProductController@checkProductByEan` and `ProductController@getLastCheckedProduct`). 
+
+**sessionEnd(Request $request)**: After checking the API user, the scanning session and that the session wasn't ended previously, ends the scanning session and refreshes the prices and discounts (`self@refreshSessionPricesAndDiscounts()`).
+
+**sessionDetails(Request $request)**: After checking the API user and the scanning session returns the details of the session. If the session isn't ended, refreshes the prices and discounts before returning the details (`self@refreshSessionPricesAndDiscounts()`).
+
