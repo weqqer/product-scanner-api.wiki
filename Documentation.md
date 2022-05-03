@@ -51,3 +51,43 @@ The models are always handled in the matching controller or trait:
 - ProductController: Product
 - DiscountController: Discount
 - Traits\Api: ApiUser
+
+## Traits\Api's methods and properties
+**protected $apiUser**: After the successful api_key based authentication the ApiUser collection is stored into this property.
+
+**protected $errorList**: The error message list what the API calls uses - the texts are stored by the messages' keys.
+
+**checkApiKey(Request $request)**: Authenticates the API user by api_key. The return value is NULL if the authentication is successful othervise it is a string with the error message's key.
+
+**getErrorText($key = NULL)**: Returns the text of an error message. If the key doesn't exists, the return value is NULL.
+
+**responseWithSuccess($array = [])**: Returns a JSON response from the given array.
+
+**responseWithError($errorKey)**: Returns a JSON response with the given error message.
+
+**responseWithUnexpectedError()**: Returns a JSON response with the 'UNEXPECTED' error message.
+
+## ProductController's methods and properties
+
+**getListOfAvailableProducts(Request $request)**: API call handler: after checking the API user, returns the items from the products table.
+
+**getLastCheckedProduct()**: Access the value of the $lastCheckedProduct property.
+
+**setLastCheckedProduct($product = NULL)**: Sets the value of the $lastCheckedProduct property.
+
+**checkProductByEan(Request $request)**: This method is used when a user tries to scan a products. Validates if the product exists (from the products table). If the product is found, it is stored into the $lastCheckedProduct property. Returns the error key or NULL.
+
+**protected $lastCheckedProduct**: It stores the last checked and found product by method 'checkProductByEan()'.
+
+## DiscountController's methods and properties
+
+**getDiscountListByPromotedProductIds($idList = [])**: This method gets and returns the available discounts based on the given id list. The id list filters the discounts table by the promoted_product_id field: which products do have discounts available?
+
+**checkIfDiscountIsApplicable(Discount $discount, $productIdsAndQuantities = [])**: This method calculates how many times the given discount is applicable on the scanning session (cart).
+- The second parameter is an array where the keys are the product ids and the values are the quantities in the cart. If the array is empty, the return value will be 0.
+- The calculator first checks the quantity of the promoted product (the product which has a discount) [promoted_product_id] and the condition product (the product which quantity in the cart will be checked) [condition_product_id].
+- These first checking defines, how many times you can apply the discount at most. E.g. there are 2 Product B and 1 Product E in the cart -> you can only apply a volume price by the lower value, which is 1.
+- After that the program calculates by the condition product (condition_product_id; condition_product_quantity) how many times the discount could be used. E.g. there are 2 Product B in the cart, which means you could give 2 free Product E (2 discounts).
+- Finally, the program checks that which is the lower: the maximum applies or the condition product applies, and the lower one will be the return value. E.g. there are 2 Product B and 1 Product E in the cart. The user could get 2 free Product E, but there is only one Product B, which means that there will bew only 1 discount applied.
+
+## ScanController's methods and properties
